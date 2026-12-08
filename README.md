@@ -174,3 +174,19 @@ bash scripts/audit_local.sh 8131 reports/d17   # design-17
 - 구조 참고: 2009년 발간 족보 CD(비공개, 저장소에 없음)
 - 인물·문중: `jokbo/synthetic.py`가 만든 가상 데이터
 - 라이선스: MIT (© 2026 송창기)
+
+<!-- handoff:start -->
+## 이어서 분석 — 제품군 연계 (`hub-nav` · `?q=` · `?inspect=`)
+
+이 사이트는 `hub/hub-nav.js`(제품군 **G1**)를 쓰고, 아래 형제 도구로 맥락을 넘긴다.
+계보 열람 → NARA 사례 검색(같은 이름) · 고문서 판독.
+
+| 도구 | 주소 | 넘기는 값 |
+|---|---|---|
+| nara-ai-project | https://nara-ai-project.archives.ai.kr/ | `?q=<인물명>` |
+| archive-tools | https://archive-tools-web.archives.ai.kr/presentation/studio.html?tour=1 | `-` |
+
+받는 쪽 규칙은 같다 — `?q=<문구>`는 120자로 자르고 제어문자를 지운 뒤 화면에는 `textContent`로만 넣는다.
+검색·필터가 있는 도구는 그 문구로 바로 좁히고, 없으면 「이어받은 질의」로만 남긴다.
+`?inspect=<값>`은 그 도구의 특정 구역·샘플·실험실을 바로 연다.
+<!-- handoff:end -->
