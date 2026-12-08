@@ -57,6 +57,8 @@ def main() -> int:
         check("라이브 CSV 내보내기", size > 10000, f"{size // 1024}KB")
 
         page.wait_for_timeout(500)
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(300)
         page.screenshot(path=str(SHOTS / "live-1920.png"))
         page.locator("#detailPane").screenshot(path=str(SHOTS / "live-detail-1920.png"))
 
