@@ -142,7 +142,7 @@ bash scripts/audit_local.sh 8131 reports/d17   # design-17
 | design-17 | **100.0 A+** · P0 발행 게이트 OK (1920·390) |
 | 가로 넘침 | 0px / 0px |
 | 콘솔·페이지 오류 | 0 |
-| UI Craft | 6/6 PASS |
+| UI Craft | **100.0 A+** (strict, 9/9) |
 | 단위 테스트 | 39 passed |
 | 실조작 | 20/20 |
 | 개인정보 | 패턴 0건 · 이름 규칙 위반 0건 |
