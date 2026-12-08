@@ -181,6 +181,7 @@
 "자동 추출은 참고값입니다. 원문과 대조해야 할 줄을 모아 두었습니다 —": "Automatic extraction is a reference value. Rows that need checking against the source are collected here —",
 "전체": "All",
 "전체 3,266명 중 21행 표시 · 세대 11개": "showing 21 of 3,266 people · 11 generations",
+"접기": "Collapse",
 "정근기": "Jeong Geun-gi",
 "제품군 · 47": "Suite · 47",
 "조건에 맞는 인물이 없습니다. 검색어나 필터를 지워 보세요.": "No person matches. Clear the search or filter.",
@@ -209,6 +210,7 @@
 "판사": "Pansa",
 "판사 branch (170 people)": "Pansa branch (170 people)",
 "판사공파": "Pansa branch",
+"펼치기": "Expand",
 "품질": "Quality",
 "한 사람에서 시작한 3,266명의 계보를, 한 화면에서 읽습니다.": "A genealogy of <span class=\"num\" id=\"heroRecords\">3,266</span> people from one ancestor,<br>read on one screen.",
 "한 줄기에서 다섯 파로. 4세에서 갈린 파가 세대를 이어가고, 출계한 기록은 생가·양가 두 곳에 남습니다.": "One line splitting into five branches. The branches divided at the fourth generation and carried on through the generations; adopted records remain in both the birth and the adoptive family.",
@@ -489,13 +491,15 @@
     if (!isEN) return;
     /* run as soon as the page rewrites itself (live dashboards redraw every tick), but
        never re-enter from our own edits */
-    var applying = false;
-    var obs = new MutationObserver(function () {
-      if (applying) return;
-      applying = true;
+    var running = false, again = false;
+    function pass() {
+      if (running) { again = true; return; }
+      running = true;
       try { applyAll(); } catch (e) { /* noop */ }
-      setTimeout(function () { applying = false; }, 16);
-    });
+      running = false;
+      if (again) { again = false; setTimeout(pass, 0); }
+    }
+    var obs = new MutationObserver(pass);
     obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
