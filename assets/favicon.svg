@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="족보 트리 뷰어">
+  <rect width="64" height="64" rx="12" fill="#9a2b1e"/>
+  <rect x="4" y="4" width="56" height="56" rx="9" fill="none" stroke="#f6e8dc" stroke-opacity=".45" stroke-width="2"/>
+  <text x="32" y="43" text-anchor="middle" font-family="Noto Serif KR, Nanum Myeongjo, serif" font-size="30" font-weight="700" fill="#fff9f0">雪</text>
+</svg>

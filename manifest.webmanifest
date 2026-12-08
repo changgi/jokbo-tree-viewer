@@ -1,0 +1,16 @@
+{
+  "name": "족보 트리 뷰어",
+  "short_name": "족보 뷰어",
+  "description": "DBF 인물 DB에서 계보 트리까지 — 검색·세대·파 필터·내보내기를 갖춘 족보 열람기.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f2e9",
+  "theme_color": "#1a1a17",
+  "icons": [
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/favicon-32.png", "sizes": "32x32", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "seed": 20261208,
+  "records": 3266,
+  "persons": 3266,
+  "stats": {
+    "records": 3266,
+    "generations": 11,
+    "males": 3051,
+    "females": 215,
+    "types": {
+      "son": 2985,
+      "inlaw": 136,
+      "daughter": 79,
+      "out": 66
+    },
+    "byGeneration": [
+      {
+        "gen": 1,
+        "count": 1
+      },
+      {
+        "gen": 2,
+        "count": 3
+      },
+      {
+        "gen": 3,
+        "count": 5
+      },
+      {
+        "gen": 4,
+        "count": 12
+      },
+      {
+        "gen": 5,
+        "count": 22
+      },
+      {
+        "gen": 6,
+        "count": 42
+      },
+      {
+        "gen": 7,
+        "count": 95
+      },
+      {
+        "gen": 8,
+        "count": 193
+      },
+      {
+        "gen": 9,
+        "count": 400
+      },
+      {
+        "gen": 10,
+        "count": 831
+      },
+      {
+        "gen": 11,
+        "count": 1662
+      }
+    ],
+    "byBranch": [
+      {
+        "branch": "참봉공파",
+        "count": 2351
+      },
+      {
+        "branch": "생원공파",
+        "count": 478
+      },
+      {
+        "branch": "판사공파",
+        "count": 170
+      },
+      {
+        "branch": "좌윤공파",
+        "count": 155
+      },
+      {
+        "branch": "진사공파",
+        "count": 102
+      },
+      {
+        "branch": "(미기재)",
+        "count": 10
+      }
+    ],
+    "birthRange": [
+      1450,
+      1693
+    ],
+    "deathRange": [
+      1509,
+      1772
+    ],
+    "withBirth": 3014,
+    "withDeath": 3014,
+    "withJa": 1817,
+    "withHo": 190,
+    "withSpouse": 2684,
+    "rare": 44,
+    "pairs": 66,
+    "adopted": 66
+  },
+  "checks": 50,
+  "json_bytes": 1249901,
+  "csv_bytes": 586014
+}

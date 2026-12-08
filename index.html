@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>족보 트리 뷰어 — 계보를 한 화면에서 읽는다</title>
+<meta name="description" content="족보 CD의 DBF 데이터를 계보 트리로 열람하는 도구. 성능·검증·비식별 원칙을 함께 갖춘 정적 웹 앱과 파이썬 파이프라인. 실존 인물이 아닌 합성 데이터로 시연합니다.">
+<link rel="canonical" href="https://changgi.github.io/jokbo-tree-viewer/">
+<meta name="theme-color" content="#1A1A17">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="족보 트리 뷰어">
+<meta property="og:title" content="족보 트리 뷰어 — 3,266명의 계보를 한 화면에서">
+<meta property="og:description" content="세대·파·출계·사위 기재까지 담은 계보를 검색·필터·내보내기로 읽는 열람기. 개인정보 보호를 위해 인물은 전부 합성 데이터입니다.">
+<meta property="og:url" content="https://changgi.github.io/jokbo-tree-viewer/">
+<meta property="og:image" content="https://changgi.github.io/jokbo-tree-viewer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="족보 트리 뷰어 화면 — 계보 트리와 인물 상세">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="족보 트리 뷰어 — 3,266명의 계보를 한 화면에서">
+<meta name="twitter:description" content="DBF 원본에서 계보 트리까지. 검색·세대·파 필터·출계 짝·내보내기를 갖춘 열람기.">
+<meta name="twitter:image" content="https://changgi.github.io/jokbo-tree-viewer/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<!-- 임계 CSS: 첫 페인트 전에 필요한 최소 규칙 (나머지는 assets/app.css) -->
+<style>
+  :focus-visible { outline: 2px solid #1f5fbf; outline-offset: 2px; border-radius: 4px; }
+  a, button, input, select, textarea, summary, [role="button"], [role="treeitem"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#viewer">계보 열람으로 바로 가기</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">雪</span>
+      <span class="brand-txt">가람 설씨 세보<em>jokbo tree viewer</em></span>
+    </a>
+    <nav class="head-nav" aria-label="주요 구역">
+      <a href="#viewer">계보</a>
+      <a href="#stats">통계</a>
+      <a href="#quality">품질</a>
+      <a href="#about">데이터</a>
+    </nav>
+    <p class="data-badge" title="실존 인물 정보가 아닌 합성 데이터로 시연합니다">
+      <span class="dot" aria-hidden="true"></span>합성 데이터
+    </p>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ───────────── 히어로 ───────────── -->
+  <section class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-copy">
+      <p class="eyebrow">JOKBO TREE VIEWER · 족보 계보 열람기</p>
+      <h1>한 사람에서 시작한 <span class="num" id="heroRecords">3,266</span>명의 계보를,<br>한 화면에서 읽습니다.</h1>
+      <p class="lede">
+        족보 CD의 인물 DB(DBF)를 읽어 부자 관계·출계(出系)·사위 기재까지 살린 계보 트리로 만듭니다.
+        세대와 파로 좁히고, 이름·한자·자(字)·호(號)로 찾고, 원문 메모와 책 쪽수를 그 자리에서 확인합니다.
+        모든 계산은 브라우저 안에서 끝나고, 원본은 어디로도 전송되지 않습니다.
+      </p>
+      <div class="hero-act">
+        <a class="btn btn-solid" href="#viewer">계보 열람 시작</a>
+        <a class="btn btn-line" href="#about">데이터·개인정보 안내</a>
+      </div>
+      </div>
+
+      <aside class="hero-visual" aria-label="계보 구조 예시">
+        <div class="hv-top">
+          <span class="brand-mark small" aria-hidden="true">雪</span>
+          <b>가람 설씨 세보</b>
+          <span>1 — 11세</span>
+        </div>
+        <svg viewBox="0 0 360 220" role="img" aria-label="세대별로 갈라지는 계보 모양">
+          <g fill="none" stroke="#d9cfbb" stroke-width="1.5">
+            <path d="M180 34v22M180 56H96v18M180 56h84v18M180 56v18"/>
+            <path d="M96 104v16M96 120H48v16M96 120h48v16M264 104v16M264 120h-48v16M264 120h48v16M180 104v32"/>
+            <path d="M48 166v16M48 182H28v14M48 182h20v14M120 166v16M120 182h-20v14M120 182h20v14"/>
+            <path d="M240 166v16M240 182h-20v14M240 182h20v14M312 166v16M312 182h-20v14M312 182h20v14"/>
+          </g>
+          <g fill="#22584b">
+            <circle cx="180" cy="28" r="7"/>
+            <circle cx="96" cy="98" r="6"/><circle cx="180" cy="98" r="6"/><circle cx="264" cy="98" r="6"/>
+            <circle cx="48" cy="160" r="5"/><circle cx="120" cy="160" r="5"/><circle cx="240" cy="160" r="5"/><circle cx="312" cy="160" r="5"/>
+            <circle cx="28" cy="196" r="4"/><circle cx="68" cy="196" r="4"/><circle cx="100" cy="196" r="4"/><circle cx="140" cy="196" r="4"/>
+            <circle cx="220" cy="196" r="4"/><circle cx="260" cy="196" r="4"/><circle cx="292" cy="196" r="4"/><circle cx="332" cy="196" r="4"/>
+          </g>
+          <text x="180" y="14" text-anchor="middle" font-family="monospace" font-size="10" fill="#57534a">1세</text>
+          <text x="8" y="98" font-family="monospace" font-size="10" fill="#57534a">3세</text>
+          <text x="8" y="160" font-family="monospace" font-size="10" fill="#57534a">5세</text>
+        </svg>
+        <p class="hv-foot"><b>한 줄기에서 다섯 파로.</b> 4세에서 갈린 파가 세대를 이어가고, 출계한 기록은 생가·양가 두 곳에 남습니다.</p>
+      </aside>
+    </div>
+
+    <div class="wrap">
+      <ul class="facts" id="heroFacts" aria-label="데이터 요약">
+        <li><b id="factRecords">3,266</b><span>인물 기록</span></li>
+        <li><b id="factGens">11</b><span>세대</span></li>
+        <li><b id="factBranches">5</b><span>파</span></li>
+        <li><b id="factPairs">66</b><span>출계 짝</span></li>
+        <li><b>100%</b><span>합성 데이터</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ───────────── 열람기 ───────────── -->
+  <section id="viewer" class="viewer" aria-labelledby="viewerTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="viewerTitle">계보 열람</h2>
+        <p class="sec-sub">행을 누르면 오른쪽에 인물 기록이 열립니다. <kbd>/</kbd> 검색 · <kbd>↑</kbd><kbd>↓</kbd> 이동 · <kbd>Esc</kbd> 초기화</p>
+      </div>
+
+      <div class="viewer-grid">
+        <!-- 좌: 트리 -->
+        <div class="pane pane-tree">
+          <div class="pane-head">
+            <h3>계보 트리</h3>
+            <div class="pane-tools">
+              <button type="button" class="icon-btn" id="btnExpand" title="모두 펼치기" aria-label="모두 펼치기">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btnCollapse" title="모두 접기" aria-label="모두 접기">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <form class="search-row" role="search" onsubmit="return false">
+            <label class="sr" for="q">이름·한자·자·호 검색</label>
+            <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+            <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="이름 · 한자 · 字 · 號 검색">
+            <button type="button" class="clear-btn" id="btnClear" aria-label="검색 지우기" hidden>×</button>
+          </form>
+
+          <div class="filter-row">
+            <label class="sr" for="fGen">세대</label>
+            <select id="fGen"><option value="">모든 세대</option></select>
+            <label class="sr" for="fBranch">파</label>
+            <select id="fBranch"><option value="">모든 파</option></select>
+          </div>
+
+          <div class="chips" id="chips" role="group" aria-label="빠른 필터">
+            <button type="button" class="chip" data-type="all" aria-pressed="true">전체</button>
+            <button type="button" class="chip" data-type="son" aria-pressed="false">아들</button>
+            <button type="button" class="chip" data-type="daughter" aria-pressed="false">딸</button>
+            <button type="button" class="chip" data-type="inlaw" aria-pressed="false">사위(壻)</button>
+            <button type="button" class="chip" data-type="out" aria-pressed="false">출계</button>
+          </div>
+
+          <p class="list-meta" id="listMeta" role="status" aria-live="polite">불러오는 중…</p>
+          <div class="tree-scroll" id="treeScroll">
+            <ul class="tree" id="tree" tabindex="0" role="tree" aria-label="계보 트리"></ul>
+            <p class="tree-empty" id="treeEmpty" hidden>조건에 맞는 인물이 없습니다. 검색어나 필터를 지워 보세요.</p>
+          </div>
+        </div>
+
+        <!-- 우: 인물 상세 -->
+        <div class="pane pane-detail" id="detailPane">
+          <div class="pane-head">
+            <h3>인물 기록</h3>
+            <div class="pane-tools">
+              <button type="button" class="icon-btn" id="btnPrint" title="인쇄" aria-label="인쇄">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>
+              </button>
+              <button type="button" class="icon-btn" id="btnLink" title="이 인물 링크 복사" aria-label="이 인물 링크 복사">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="detail-body" id="detail">
+            <div class="detail-hint">
+              <p class="dh-title">왼쪽에서 인물을 고르세요.</p>
+              <p>세대·파·이름으로 좁힌 뒤 행을 누르면, 원문 메모와 책 쪽수, 자녀와 출계 짝이 여기에 나옵니다.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="export-row">
+        <button type="button" class="btn btn-line" id="btnCsv">현재 목록 CSV</button>
+        <button type="button" class="btn btn-line" id="btnJson">계보 JSON</button>
+        <button type="button" class="btn btn-line" id="btnOutline">계보 개요 TXT</button>
+        <p class="export-note" id="exportNote">내보내기는 화면의 현재 조건을 그대로 따릅니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 통계 ───────────── -->
+  <section id="stats" class="band" aria-labelledby="statsTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="statsTitle">세대와 파의 분포</h2>
+        <p class="sec-sub">막대를 누르면 그 세대로 목록이 좁혀집니다.</p>
+      </div>
+      <div class="stats-grid">
+        <div class="card chart-card">
+          <div class="card-head"><h3>세대별 인원</h3><p class="hint" id="genHint">1세부터 11세까지</p></div>
+          <div class="chart" id="genChart" role="img" aria-label="세대별 인원 막대 그래프"></div>
+        </div>
+        <div class="card chart-card">
+          <div class="card-head"><h3>파별 인원</h3><p class="hint">4세에서 갈린 다섯 파</p></div>
+          <div class="chart" id="branchChart" role="img" aria-label="파별 인원 막대 그래프"></div>
+        </div>
+        <div class="card meta-card">
+          <div class="card-head"><h3>기록의 범위</h3></div>
+          <dl class="kv">
+            <div><dt>생년</dt><dd id="kvBirth">—</dd></div>
+            <div><dt>몰년</dt><dd id="kvDeath">—</dd></div>
+            <div><dt>자(字) 있음</dt><dd id="kvJa">—</dd></div>
+            <div><dt>호(號) 있음</dt><dd id="kvHo">—</dd></div>
+            <div><dt>배우자 기재</dt><dd id="kvSp">—</dd></div>
+            <div><dt>벽자(僻字) 기록</dt><dd id="kvRare">—</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 품질 ───────────── -->
+  <section id="quality" class="band band-alt" aria-labelledby="qualityTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="qualityTitle">확인이 필요한 기록</h2>
+        <p class="sec-sub">자동 추출은 참고값입니다. 원문과 대조해야 할 줄을 모아 두었습니다 — <span id="checkCount">0</span>건.</p>
+      </div>
+      <div class="quality-grid">
+        <div class="card q-list">
+          <div class="card-head">
+            <h3>확인 목록</h3>
+            <label class="sr" for="fCheck">확인 구분</label>
+            <select id="fCheck"><option value="">모든 구분</option></select>
+          </div>
+          <div class="table-scroll">
+            <table class="tbl" id="checkTable">
+              <caption class="sr">자동 추출에서 확인이 필요한 기록 목록</caption>
+              <thead><tr><th scope="col">구분</th><th scope="col">인물</th><th scope="col">내용</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card q-method">
+          <div class="card-head"><h3>어떻게 판정했나</h3></div>
+          <ol class="method">
+            <li><b>출계·입후</b> 같은 사람이 생가·양가에 두 번 실린 기록을 한자·세대·生父 표기로 이어 붙입니다. 짝을 찾지 못한 기록은 그대로 남깁니다.</li>
+            <li><b>사위 기재</b> 딸이 성이 다른 사위 이름으로 실린 기록은 壻 표기로 구분하고, 딸로 셉니다.</li>
+            <li><b>벽자</b> KS 표준 밖 글자는 DB가 한글 음으로 대신 적습니다. 그런 줄은 원문 확인 대상입니다.</li>
+            <li><b>생몰년</b> 원문의 한자 연도를 풀어 넣고, 부자 나이 차가 12~75년을 벗어나면 표시합니다.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────── 데이터·개인정보 ───────────── -->
+  <section id="about" class="band" aria-labelledby="aboutTitle">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="aboutTitle">데이터와 개인정보</h2>
+        <p class="sec-sub">왜 인물이 합성인지, 원본을 어떻게 다루는지.</p>
+      </div>
+      <div class="about-grid">
+        <article class="card prose">
+          <h3>이 화면의 인물은 실존하지 않습니다</h3>
+          <p>
+            원래 이 도구는 2009년에 발간된 한 문중의 족보 CD(인물 1만 4천여 건)를 읽기 위해 만들었습니다.
+            그 CD에는 <b>생존한 사람의 실명과 생몰년</b>이 들어 있습니다. 공개 저장소와 인터넷 화면에 그대로 올릴 수 없고,
+            일부만 가려도 남은 조합으로 개인이 특정됩니다.
+          </p>
+          <p>
+            그래서 이 저장소는 <b>구조만</b> 가져오고 <b>사람은 새로 만들었습니다</b>.
+            성씨 雪(설)과 문중 「가람(嘉藍)」은 표준 성씨·지명이 아니며, 세대·파·출계·사위 기재·벽자·주기 같은
+            원본의 형식은 그대로 재현했습니다. 인물 3,266건은 모두 <code>jokbo/synthetic.py</code>가 같은 seed로 만듭니다.
+          </p>
+          <p>
+            원본 CD 파일은 이 저장소에 없습니다. DBF를 읽는 코드(<code>jokbo/dbf.py</code>)만 남겨 두었으므로,
+            자기 CD를 가진 사용자는 자기 컴퓨터에서 같은 파이프라인을 돌려 <b>자기 계보</b>를 열람할 수 있습니다.
+            결과 파일은 로컬에만 남습니다.
+          </p>
+        </article>
+        <article class="card prose">
+          <h3>원본에서 화면까지</h3>
+          <ol class="steps">
+            <li><code>fixdb.DBF</code>·<code>fixdb.DBT</code> — dBASE 인물 DB와 RTF 메모</li>
+            <li><code>jokbo/dbf.py</code> — 필드 서술자·CP949·RTF 해제</li>
+            <li><code>jokbo/build.py</code> — 字·號·생몰년·配·生父 해석, 부자 연결, 출계 짝</li>
+            <li><code>data/jokbo.json</code> — 화면이 읽는 계보 문서</li>
+            <li><code>assets/app.js</code> — 트리·검색·상세·내보내기</li>
+          </ol>
+          <p class="fine">
+            개인정보 점검은 <code>scripts/pii_scan.py</code>가 맡습니다. 연락처·주민번호·이메일 형태와
+            실존 인물 이름 목록이 섞여 있지 않은지 저장소 전체를 훑습니다.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <span class="brand-mark small" aria-hidden="true">雪</span>
+      <p><b>족보 트리 뷰어</b><br><span>DBF에서 계보 트리까지, 읽는 도구.</span></p>
+    </div>
+    <nav class="foot-nav" aria-label="바로가기">
+      <a href="#viewer">계보 열람</a>
+      <a href="#stats">통계</a>
+      <a href="#quality">확인 목록</a>
+      <a href="https://github.com/changgi/jokbo-tree-viewer">소스 (GitHub)</a>
+      <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+    </nav>
+    <div class="foot-meta">
+      <p>© 2026 송창기 · MIT License</p>
+      <p>v1.0.0 · design-17 100.0 A+ · 인물 데이터는 합성입니다</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+<script src="https://changgi.archives.ai.kr/hub/hub-nav.js" data-group="g1" defer></script>
+</body>
+</html>
